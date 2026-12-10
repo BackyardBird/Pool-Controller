@@ -178,7 +178,11 @@ void PentairIfIcComponent::update() {
   // Delay IF requests to avoid collision with IC packets
   this->set_timeout(500, [this]() {
     this->requestPumpStatus();
-    this->pumpToLocalControl();
+    // No pumpToLocalControl() here. Handing the pump back to its keypad on every
+    // poll fights a caller that keeps it under remote control with a keep-alive,
+    // and it defeats the pump's own ~30 s external-control watchdog: if the
+    // controller dies just after a LOCAL frame, the pump is no longer in remote
+    // mode and never stops. Hand-back belongs to whoever switches the pump off.
   });
 }
 
