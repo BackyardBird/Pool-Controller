@@ -1,9 +1,24 @@
 #include "pentair_if_ic.h"
 #include "esphome/core/log.h"
 #include <cinttypes>
+#include <cstring>
 
 namespace esphome {
 namespace pentair_if_ic {
+
+// ESPHome 2026.11 removed the std::string-returning format_hex_pretty() from
+// esphome/core/helpers.h; only the buffer-based format_hex_pretty_to() is left.
+// This file-local replacement keeps the five log call sites below unchanged.
+// Logging only: nothing here touches what goes on the RS-485 bus.
+static std::string format_hex_pretty(const std::vector<uint8_t> &data) {
+  if (data.empty())
+    return {};
+  // n bytes -> "XX.XX...XX\0" = 3n chars including the terminator
+  std::string out(format_hex_pretty_size(data.size()), '\0');
+  format_hex_pretty_to(&out[0], out.size(), data.data(), data.size(), '.');
+  out.resize(strlen(out.c_str()));
+  return out;
+}
 
 static const char *TAG = "pentair_if_ic";
 
